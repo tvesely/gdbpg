@@ -1,50 +1,34 @@
-Postgres and GPDB GDB commands
-=======================
+# gdbpg
 
-GDB commands making debugging Postgres and Greenplum internals easier.
-Currently this provides a single command 'pgprint' that understand the 'Node'
-structures used internally, can can print them semi-intelligently.
+`pgprint` prints PostgreSQL query trees, plans, and other internal nodes in GDB
+and LLDB. Tested with PostgreSQL 15–19 on Linux. Originally forked from
+[Tomas Vondra's gdbpg](https://github.com/tvondra/gdbpg).
 
-Forked from PostgreSQL debugging tool found here:
+## Usage
 
-https://github.com/tvondra/gdbpg
+Use a Python-enabled debugger (Python 3.10+) and matching PostgreSQL debug
+symbols. Keep `pginspect/` next to the debugger scripts.
 
-
-Usage
------
-
-Copy the `gdbpg.py` script somewhere, and load it from `gdb`:
-
-    $ gdb ... 
-    (gdb) source /...path.../gdbpg.py 
-
-and then just use `pgprint` command to print variables from gdb console.
-E.g. if `plan` is pointing to `(PlannedStmt *)`, you may do this:
-    
-    (gdb) pgprint plan
-
-and you'll get something like this:
-
+```text
+(gdb) source /path/to/gdbpg/gdbpg.py
+(lldb) command script import /path/to/gdbpg/lldbpg.py
 ```
-PlannedStmt [commandType=CMD_SELECT planGen=PLANGEN_PLANNER queryId=0 hasReturning=false hasModifyingCTE=false canSetTag=true transientPlan=false oneoffPlan=false
-             simplyUpdatable=false dependsOnRole=false parallelModeNeeded=false numSlices=2 slices=0x56059fb60a08 subplan_sliceIds=0x56059fb61458 rewindPlanIDs=0x0
-             nParamExec=0 query_mem=0 metricsQueryType=0 '\000']
-	[planTree] 
-		-> Motion [startup_cost=0 total_cost=2989 plan_rows=96300 plan_width=4 parallel_aware=false plan_node_id=0]
-		          [motionType=MOTIONTYPE_GATHER sendSorted=false motionID=1 collations=0x0]
-			[targetlist] 
-				TargetEntry [resno=1 resname="a" resorigtbl=16392 resorigcol=1]
-					Var [varno=OUTER_VAR varattno=1 vartype=23 varnoold=1 varoattno=1]
-			[flow] Flow [flotype=FLOW_SINGLETON locustype=CdbLocusType_Entry segindex=-1 numsegments=3]
-			[lefttree] 
-				-> SeqScan [startup_cost=0 total_cost=1063 plan_rows=96300 plan_width=4 parallel_aware=false plan_node_id=1]
-				           [scanrelid=1]
-					[targetlist] 
-						TargetEntry [resno=1 resname="a" resorigtbl=16392 resorigcol=1]
-							Var [varno=1 varattno=1 vartype=23 varnoold=1 varoattno=1]
-					[flow] Flow [flotype=FLOW_PARTITIONED locustype=CdbLocusType_Hashed segindex=0 numsegments=3]
-	[rtable] 
-		RangeTblEntry [rtekind=RTE_RELATION relid=16392 relkind='r' jointype=JOIN_INNER funcordinality=false ctelevelsup=0 self_reference=false forceDistRandom=false
-		               lateral=false inFromCl=true requiredPerms=2 selectedCols=0x00000400]
-	[relationOids] OidList: [16392]
+
+For example, break at `standard_ExecutorStart`, run `SELECT 1;`, and print the plan:
+
+```text
+pgprint queryDesc->plannedstmt
+```
+
+![Color terminal output from pgprint](docs/pgprint-example.svg)
+
+Use `--verbose` for a field-by-field dump or `--work=5000` to raise the
+inspection budget. Color is automatic in a terminal; use `--color=always`
+to force it.
+
+To reproduce the example against a PostgreSQL build with debug symbols:
+
+```sh
+python3 tests/integration.py --bindir /path/to/postgres/bin \
+  --debuggers lldb --fixtures smoke --show-output
 ```

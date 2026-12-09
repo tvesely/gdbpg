@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="824" height="330" viewBox="0 0 824 330" role="img" aria-labelledby="title desc">
+  <title id="title">pgprint output for SELECT 1 on PostgreSQL 19</title>
+  <desc id="desc">A PlannedStmt contains a Result plan and a target list with one constant whose value is 1. The full dump can be reproduced with the smoke fixture.</desc>
+  <rect width="824" height="330" rx="10" fill="#161b22"/>
+  <g font-family="ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace" font-size="14" fill="#e6edf3" xml:space="preserve">
+    <text x="20" y="31" fill="#8b949e">(lldb) <tspan fill="#e6edf3">pgprint queryDesc-&gt;plannedstmt</tspan></text>
+    <text x="20" y="62"><tspan font-weight="bold">PlannedStmt</tspan> [<tspan fill="#79c0ff">commandType</tspan>=CMD_SELECT <tspan fill="#79c0ff">queryId</tspan>=0 <tspan fill="#79c0ff">planId</tspan>=0 <tspan fill="#79c0ff">planOrigin</tspan>=PLAN_STMT_STANDARD</text>
+    <text x="129.2" y="80"><tspan fill="#79c0ff">hasReturning</tspan>=false <tspan fill="#79c0ff">hasModifyingCTE</tspan>=false <tspan fill="#79c0ff">canSetTag</tspan>=true <tspan fill="#79c0ff">transientPlan</tspan>=false</text>
+    <text x="129.2" y="98"><tspan fill="#79c0ff">dependsOnRole</tspan>=false <tspan fill="#79c0ff">parallelModeNeeded</tspan>=false <tspan fill="#79c0ff">jitFlags</tspan>=0 <tspan fill="#79c0ff">stmt_location</tspan>=0</text>
+    <text x="129.2" y="116"><tspan fill="#79c0ff">stmt_len</tspan>=8]</text>
+    <text x="20" y="134"><tspan fill="#8b949e">└─ </tspan><tspan font-weight="bold" fill="#7ee8e6">Result</tspan><tspan fill="#8b949e"> · plan</tspan> [<tspan fill="#79c0ff">startup_cost</tspan>=0.0 <tspan fill="#79c0ff">total_cost</tspan>=0.01 <tspan fill="#79c0ff">plan_rows</tspan>=1.0 <tspan fill="#79c0ff">plan_width</tspan>=4</text>
+    <text x="171.2" y="152"><tspan fill="#79c0ff">plan_node_id</tspan>=0 <tspan fill="#79c0ff">result_type</tspan>=RESULT_TYPE_SCAN <tspan fill="#79c0ff">disabled_nodes</tspan>=0</text>
+    <text x="171.2" y="170"><tspan fill="#79c0ff">parallel_aware</tspan>=false <tspan fill="#79c0ff">parallel_safe</tspan>=false <tspan fill="#79c0ff">async_capable</tspan>=false]</text>
+    <text x="70.4" y="188"><tspan fill="#a5d6ff">[targetlist]</tspan> <tspan font-weight="bold">List (1)</tspan></text>
+    <text x="95.6" y="206"><tspan font-weight="bold">TargetEntry</tspan> [<tspan fill="#79c0ff">resno</tspan>=1 <tspan fill="#79c0ff">resname</tspan>="?column?" <tspan fill="#79c0ff">ressortgroupref</tspan>=0 <tspan fill="#79c0ff">resorigtbl</tspan>=0</text>
+    <text x="204.8" y="224"><tspan fill="#79c0ff">resorigcol</tspan>=0 <tspan fill="#79c0ff">resjunk</tspan>=false]</text>
+    <text x="120.8" y="242"><tspan fill="#a5d6ff">[expr]</tspan> <tspan font-weight="bold">Const</tspan> [<tspan fill="#79c0ff">consttype</tspan>=23 <tspan fill="#79c0ff">consttypmod</tspan>=-1 <tspan fill="#79c0ff">constcollid</tspan>=0 <tspan fill="#79c0ff">constlen</tspan>=4</text>
+    <text x="238.4" y="260"><tspan fill="#79c0ff">constvalue</tspan>=1 <tspan fill="#79c0ff">constisnull</tspan>=false <tspan fill="#79c0ff">constbyval</tspan>=true <tspan fill="#79c0ff">location</tspan>=7]</text>
+    <text x="70.4" y="278"><tspan fill="#a5d6ff">[relids]</tspan> <tspan font-weight="bold">Bitmapset</tspan> [<tspan fill="#79c0ff">nwords</tspan>=1]</text>
+    <text x="95.6" y="296"><tspan fill="#a5d6ff">[words]</tspan> [1]</text>
+    <text x="120.8" y="314">0b10 (set bits: 1)</text>
+  </g>
+</svg>

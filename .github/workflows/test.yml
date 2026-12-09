@@ -1,0 +1,48 @@
+name: Test pgprint
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests -v
+
+  postgres:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # Latest minor for each supported major: https://www.postgresql.org/support/versioning/
+        postgres: ["15.20", "16.16", "17.12", "18.7", "19.0"]
+    env:
+      PG_VERSION: ${{ matrix.postgres }}
+      PG_PREFIX: /home/runner/pgprint-postgres
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y gdb lldb-18 python3-lldb-18 bison flex
+      - uses: actions/cache@v4
+        id: postgres
+        with:
+          path: ${{ env.PG_PREFIX }}
+          key: pgprint-postgres-v1-${{ runner.os }}-${{ runner.arch }}-ubuntu24.04-${{ matrix.postgres }}
+      - if: steps.postgres.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --retry 3 \
+            "https://ftp.postgresql.org/pub/source/v${PG_VERSION}/postgresql-${PG_VERSION}.tar.gz" |
+            tar -xz
+          cd "postgresql-${PG_VERSION}"
+          CFLAGS="-O0 -g -gdwarf-4" ./configure \
+            --prefix="$PG_PREFIX" --enable-debug --enable-cassert \
+            --without-icu --without-readline --without-zlib
+          make -s -j"$(nproc)"
+          make -s install
+      - run: python3 tests/integration.py --bindir "$PG_PREFIX/bin" --lldb lldb-18
